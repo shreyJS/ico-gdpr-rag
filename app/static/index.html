@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICO UK GDPR guidance Q&amp;A</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#1a1a1a;line-height:1.5}
+  h1{font-size:1.4rem;margin-bottom:.25rem} .sub{color:#555;margin-top:0}
+  form{display:flex;gap:.5rem;margin:1rem 0} input{flex:1;padding:.6rem;font-size:1rem}
+  button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+  #answer{white-space:pre-wrap;background:#f6f8fa;border-radius:8px;padding:1rem;display:none}
+  #answer.notfound{background:#fff7e6}
+  .cite{border-left:3px solid #ccc;padding:.2rem .8rem;margin:.6rem 0;font-size:.9rem}
+  .cite small{color:#555;display:block} .note{font-size:.8rem;color:#666;margin-top:2rem}
+</style>
+</head>
+<body>
+<h1>ICO UK GDPR guidance Q&amp;A</h1>
+<p class="sub">Ask a question. Answers come only from ICO guidance, with citations.</p>
+<form id="f">
+  <input id="q" maxlength="500" placeholder="e.g. How long can we keep personal data?" required>
+  <button id="go">Ask</button>
+</form>
+<div id="answer" role="status" aria-live="polite"></div>
+<div id="cites"></div>
+<p class="note">Demo project. AI answers can be wrong and are not legal advice. Don't enter personal data.
+Content &copy; ICO, used under the Open Government Licence v3.0.</p>
+<script>
+const f = document.getElementById("f"), q = document.getElementById("q");
+const ans = document.getElementById("answer"), cites = document.getElementById("cites");
+const go = document.getElementById("go");
+f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  go.disabled = true; cites.replaceChildren();
+  ans.style.display = "block"; ans.className = ""; ans.textContent = "Thinking...";
+  try {
+    const r = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+                                   body: JSON.stringify({question: q.value})});
+    if (!r.ok) throw new Error(r.status === 429 ? "Too many requests, wait a minute." : "Something went wrong (" + r.status + ").");
+    const d = await r.json();
+    ans.textContent = d.answer;  // plain text only, so model output can never inject markup
+    ans.className = d.found ? "" : "notfound";
+    for (const c of d.citations) {
+      const div = document.createElement("div"); div.className = "cite";
+      const a = document.createElement("a");
+      a.textContent = "[" + c.id + "] " + c.title;
+      if (c.url.startsWith("https://ico.org.uk/")) { a.href = c.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      const small = document.createElement("small");
+      small.textContent = (c.section ? c.section + " - " : "") + c.snippet.slice(0, 200) + "...";
+      div.append(a, small); cites.append(div);
+    }
+  } catch (err) { ans.textContent = err.message; ans.className = "notfound"; }
+  finally { go.disabled = false; }
+});
+</script>
+</body>
+</html>
