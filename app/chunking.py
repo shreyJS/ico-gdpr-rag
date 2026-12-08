@@ -1,5 +1,7 @@
 """Split a document into overlapping, heading-aware chunks.
-Small chunks (~1,000 characters) let retrieval pull back the exact passage that answers the question.
+
+Why chunk? Embedding a whole page gives one blurry vector. Small chunks let
+retrieval pull back the exact passage that answers the question.
 """
 
 from __future__ import annotations
