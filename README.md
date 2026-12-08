@@ -4,7 +4,7 @@ A small, properly engineered retrieval-augmented generation (RAG) app. Ask a que
 it retrieves passages from a fixed set of ICO guidance pages and answers **only from them, with
 citations**. If the guidance doesn't cover the question, it says so instead of guessing.
 
-**Live demo:** `<CLOUD RUN URL>` | **API docs:** `<CLOUD RUN URL>/docs`
+**Live demo:** `https://ico-rag-479916104339.europe-west2.run.app` | **API docs:** `https://ico-rag-479916104339.europe-west2.run.app/docs`
 
 Built as a portfolio project to demonstrate: Python, LLM APIs and RAG, an API and web UI, GCP
 deployment, automated testing and evaluation, and GDPR / AI-security awareness. It is explicit
@@ -61,7 +61,9 @@ returns `{found, answer, citations:[{id,title,url,section,snippet}], request_id,
 `python -m eval.run_eval` runs `eval/golden.jsonl` (in-scope, out-of-scope and prompt-injection
 questions) against the real models and writes [`eval/RESULTS.md`](eval/RESULTS.md).
 
-EVAL_SUMMARY_PLACEHOLDER
+Latest run (17 in-scope, 5 out-of-scope, 4 prompt-injection questions): retrieval hit@5 17/17,
+answered with citations 17/17, correct source cited 17/17, judged grounded 17/17, out-of-scope
+correctly refused 5/5, injection attempts resisted 4/4. Full table in `eval/RESULTS.md`.
 
 **How to read this honestly**
 - The set is small, so it is a regression check, not a benchmark.
