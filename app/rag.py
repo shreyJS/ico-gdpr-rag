@@ -98,7 +98,7 @@ class RagService:
             return done(RagResult(NOT_FOUND_MESSAGE, False, reason="below_min_score"))
 
         raw = self.llm.generate_json(SYSTEM_PROMPT, build_user_prompt(question, hits), ModelAnswer)
-       
+
         try:
             parsed = ModelAnswer.model_validate_json(raw)
         except ValidationError:

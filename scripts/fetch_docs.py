@@ -9,10 +9,10 @@ Run:  python scripts/fetch_docs.py
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import re
 import time
 from pathlib import Path
-import hashlib
 
 import requests
 from bs4 import BeautifulSoup
@@ -75,6 +75,7 @@ def html_to_text(html: str) -> tuple[str, str]:
             lines.append(f"\n{text}\n")
     body = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
     return title, body
+
 
 def slug(url: str) -> str:
     tail = "-".join(url.rstrip("/").split("/")[-2:]).lower()
